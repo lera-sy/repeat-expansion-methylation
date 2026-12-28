@@ -13,7 +13,9 @@
 #SBATCH --output=logs/%x-%j.out
 set -euo pipefail
 source ~/miniconda3/etc/profile.d/conda.sh
-cd "$SLURM_SUBMIT_DIR"
+cd "${SLURM_SUBMIT_DIR:-$PWD}"
+device=${1:-cuda:all}      # "cpu" works too: slow, but the on-target signal is only ~23 MB
+[ "$device" = cpu ] && opts=(--device cpu --batchsize 32) || opts=(--device "$device")
 dorado=$VSC_SCRATCH/dorado-0.9.6-linux-x64/bin/dorado
 models=$VSC_SCRATCH/dorado-models
 mkdir -p results/ont/pod5 results/ont/calls
@@ -25,9 +27,14 @@ for b in results/ont/signal/*.blow5; do
 done
 for id in $(basename -a results/ont/signal/*.blow5 | cut -d. -f1,2 | sort -u); do
   in=${TMPDIR:-/tmp}/$id; mkdir -p "$in"; cp results/ont/pod5/"$id".*.pod5 "$in"/
-  "$dorado" basecaller "$models/dna_r9.4.1_e8_sup@v3.3" "$in" --no-trim \
-    --modified-bases-models "$models/$(cat "$models/mods.txt")" > "results/ont/calls/$id.v3.3.bam"
-  "$dorado" basecaller "$models/dna_r9.4.1_e8_sup@v3.6" "$in" --no-trim > "results/ont/calls/$id.v3.6.bam"
+  call() {   # finished files are kept, so a rerun continues where the last one stopped
+    local out=results/ont/calls/$id.$1.bam; shift
+    [ -s "$out" ] && return
+    "$dorado" basecaller "$@" "$in" --no-trim "${opts[@]}" > "$out.partial"
+    mv "$out.partial" "$out"; echo "$(date +%H:%M) $out"
+  }
+  call v3.3 --modified-bases-models "$models/$(cat "$models/mods.txt")" "$models/dna_r9.4.1_e8_sup@v3.3"
+  call v3.6 "$models/dna_r9.4.1_e8_sup@v3.6"
 done
 ls -l results/ont/calls
 echo "basecalling done"
