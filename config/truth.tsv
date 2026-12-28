@@ -1,0 +1,6 @@
+coriell	locus	allele	units	source
+NA09237	FMR1	expanded	931-940	CDC list of uncharacterised fragile X cell lines (submitter value)
+NA09237	FMR1	expanded	~1062	Southern blot, PMC4043840 table 1
+NA06905	FMR1	expanded	70	CDC list of uncharacterised fragile X cell lines (submitter value)
+NA06905	FMR1	expanded	78	PMC3873488 table 1
+NA06905	FMR1	normal	23	both sources above

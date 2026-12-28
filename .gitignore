@@ -1,0 +1,11 @@
+work/
+.nextflow*
+results/
+resources/
+test/data/
+__pycache__/
+logs/
+*.bam
+*.bai
+*.blow5
+*.tar.gz
