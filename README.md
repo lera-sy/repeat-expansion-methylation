@@ -75,6 +75,10 @@ python scripts/list_remote_tars.py NA06905 > resources/ont_archive_contents.tsv 
 sbatch scripts/ont_batch.sh          # keep on-target reads
 bash scripts/size_ont.sh > results/ont/sizes.tsv
 sbatch scripts/ont_signal_batch.sh   # keep their raw signal
+bash scripts/setup_dorado.sh         # Dorado 0.9.6, the last release for R9.4.1
+sbatch scripts/ont_basecall.slurm    # basecall again, with 5mC (GPU)
+bash scripts/ont_methylation.sh      # size and 5mC per read, same code as PacBio
 ```
 `list_remote_tars.py` expects the ENA run table and NCBI locator files in `resources/`; a script that
-fetches them will follow. The Slurm scripts assume a conda environment in `$VSC_DATA/conda-envs/repeats`.
+fetches them will follow. The Slurm scripts assume a conda environment in `$VSC_DATA/conda-envs/repeats`
+and one with `blue-crab` in `$VSC_DATA/conda-envs/pod5`.
