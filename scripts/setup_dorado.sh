@@ -8,10 +8,11 @@ cd "$VSC_SCRATCH"
 }
 dorado=$PWD/dorado-0.9.6-linux-x64/bin/dorado
 mkdir -p dorado-models
-"$dorado" download --list 2>&1 | grep -o 'dna_r9.4.1[^ ]*' | sort -u | tee dorado-models/available.txt
-mods=$(grep 'sup@v3.3_5mCG_5hmCG' dorado-models/available.txt | tail -1)
+mods=dna_r9.4.1_e8_sup@v3.3_5mCG_5hmCG@v0
 for m in dna_r9.4.1_e8_sup@v3.3 dna_r9.4.1_e8_sup@v3.6 "$mods"; do
-  "$dorado" download --model "$m" --models-directory dorado-models
+  [ -s "dorado-models/$m/config.toml" ] || "$dorado" download --model "$m" --models-directory dorado-models
+  [ -s "dorado-models/$m/config.toml" ] || { echo "MISSING: $m" >&2; exit 1; }
+  echo "OK $m"
 done
 echo "$mods" > dorado-models/mods.txt
-ls dorado-models
+echo "all models ready"
