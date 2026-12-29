@@ -38,7 +38,20 @@ In ND11494, also a carrier, no read shows it at all.
 **5. Methylated does not mean silenced by the repeat.** Of two female FMR1 premutation lines, NA06905 has
 the expanded copy methylated and HM06968 the normal one, as skewed X-inactivation would give.
 
-All numbers: [docs/results.md](docs/results.md).
+**6. In healthy people the sizing is right, but assemblies can lose an allele.** As controls I sized 56 disease
+repeats in HG002 and KSA001 (reads, [my own hifiasm assemblies](https://github.com/lera-sy/hifiasm-vs-truth) and
+the published haplotypes). TRGT gives the published length for 206 of 213 alleles. The assemblies do as well on
+most repeats, but at 7 of the 49 where the reads show two alleles, at least one assembly mode puts the same allele
+on both haplotypes. HTT in HG002 is one: reads and published haplotypes have 84 and 105 bp, all three assemblies
+105 and 105. For repeat lengths, go back to the reads.
+
+![Control sizes, and alleles missing from the assemblies](docs/controls.png)
+*Right: each small dot is one read. Lengths are relative to the shorter allele.*
+
+**7. Length alone is not enough for RFC1.** Both controls carry one long RFC1 allele (575 and 650 bp), made of the
+AAAAG motif. The disease expansion has another motif, AAGGG, on both copies ([Cortese 2019](https://doi.org/10.1038/s41588-019-0372-4)).
+
+All numbers: [docs/results.md](docs/results.md) and, for the controls, [docs/controls.md](docs/controls.md).
 
 ## What was known, and what this adds
 - HiFi quality drops at GA-rich repeats: [PMC11866944](https://pmc.ncbi.nlm.nih.gov/articles/PMC11866944/).
@@ -47,6 +60,9 @@ All numbers: [docs/results.md](docs/results.md).
   Here: the effect on FXN length, by strand, checked against PacBio.
 - The two FMR1 copies of NA06905 were compared before: [Stevanovski 2022](https://doi.org/10.1126/sciadv.abm5386),
   the source of the Nanopore data.
+
+- hifiasm giving both haplotypes a short allele where reads also show a long one has been reported for single
+  repeats ([PMC11213036](https://pmc.ncbi.nlm.nih.gov/articles/PMC11213036/)). Here: how often, at disease repeats.
 
 I did not find findings 2 and 3 published for FXN, but this was a targeted search, not a full review.
 
@@ -57,6 +73,9 @@ I did not find findings 2 and 3 published for FXN, but this was a targeted searc
   not change this, and it is unclear whether it is error or real variation between molecules.
 - Model v3.6 makes FXN about 13% too short on the - strand with either chunk size.
 - Chunk size was tested on the v3.3 and v3.6 "sup" models only.
+- The controls are for size only: their reads have no methylation tags. The three assembly modes share the same
+  corrected reads, so they are not independent. The KSA001 haplotypes were built partly from these reads, and at
+  RAPGEF2 and TBP the reads disagree with them.
 - Research code, not for diagnostic use.
 
 ## Reproduce
@@ -64,6 +83,7 @@ The figures and tables, from the per-read tables in `data/` (seconds, no cluster
 ```bash
 conda env create -f environment.yml && conda activate repeats
 python analysis/compare_platforms.py
+python analysis/controls.py
 ```
 The pipeline on simulated reads with known answers:
 ```bash
@@ -92,11 +112,17 @@ bash scripts/ont_methylation.sh; bash scripts/ont_methylation.sh 80000
 bash scripts/size_ont.sh > results/ont/sizes.tsv            # original basecalls
 ```
 
+Controls, from the work folder of `hifiasm-vs-truth` (about an hour on 36 cores):
+```bash
+sbatch scripts/controls.slurm
+```
+
 ## How it works
 - `main.nf`: TRGT sizes the repeat and assigns each PacBio read to a copy, `modkit` extracts 5mC, and
   `bin/join_reads.py` puts both on one row per molecule.
 - `bin/size_reads.py`: finds the 500 bp on each side of the repeat in every read, on either platform.
   It agrees with TRGT within 3 bp on 99.9% of PacBio reads, and keeps reads that end inside a repeat.
+- `bin/size_contigs.py`: finds each repeat in an assembly by its flanks and measures it with the same code.
 - `scripts/ont_signal.py`: pulls single reads out of BLOW5 files of up to 105 GB over HTTP.
 
 Things that went wrong and are now handled:
@@ -109,6 +135,7 @@ Things that went wrong and are now handled:
 - PacBio PureTarget, 24 Coriell libraries (Revio, SPRQ), from PacBio's public datasets. Only the affected
   gene is released per sample.
 - Nanopore R9.4.1 adaptive sampling: PRJNA786382, Stevanovski et al. 2022.
+- Controls: HG002 (Q100 v1.1 haplotypes) and KSA001, as in `hifiasm-vs-truth`.
 - TRGT pathogenic repeat catalog, [doi:10.5281/zenodo.8329210](https://doi.org/10.5281/zenodo.8329210) (CC BY 4.0).
 
 Code: MIT licence. Built with Claude as a coding partner.

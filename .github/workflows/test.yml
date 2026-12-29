@@ -17,3 +17,4 @@ jobs:
       - run: nextflow run main.nf -profile test
       - run: python test/check.py results/test/per_read.tsv test/data/truth.tsv
       - run: python analysis/compare_platforms.py
+      - run: python analysis/controls.py
