@@ -8,3 +8,5 @@ dependencies:
   - ont-modkit>=0.6
   - pysam
   - pandas
+  - scipy
+  - matplotlib

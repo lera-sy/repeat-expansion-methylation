@@ -1,0 +1,19 @@
+name: test
+on: [push, pull_request]
+jobs:
+  simulated-reads:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          environment-file: environment.yml
+          activate-environment: repeats
+          miniforge-version: latest
+      - run: python test/make_toy.py test/data
+      - run: nextflow run main.nf -profile test
+      - run: python test/check.py results/test/per_read.tsv test/data/truth.tsv
+      - run: python analysis/compare_platforms.py
